@@ -1,0 +1,18 @@
+{
+  "block_size": 8,
+  "regions": [
+    {
+      "box": [16, 12, 61, 60],
+      "label": "profile",
+      "block_size": 9
+    },
+    {
+      "box": [64, 12, 250, 38],
+      "label": "person-name"
+    },
+    {
+      "box": [65, 134, 290, 157],
+      "label": "product-name"
+    }
+  ]
+}

@@ -37,7 +37,7 @@ description: "완료를 선언하기 전에 실제 결과물로 동작을 검증
 | 성능 변경 | 전후 trace/측정치 비교 |
 | 저장 변경 | 저장된 값을 다시 읽기 |
 
-레포에 `verify` 또는 `verify-<app>` 계열 프로젝트 스킬이 있으면 (예: product 레포의 `.agents/skills/verify`) 그 하네스(Launch/Doctor/Drive/Evidence)로 검증한다. 없는데 같은 검증을 반복하게 될 레포라면 `create-verification-skill`로 만든다.
+레포에 `verify` 또는 `verify-<app>` 계열 프로젝트 스킬이 있으면 그 하네스(Launch/Doctor/Drive/Evidence)로 검증한다.
 
 ## 위임 검증: 요약이 아니라 아티팩트
 

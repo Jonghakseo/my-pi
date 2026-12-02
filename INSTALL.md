@@ -43,7 +43,6 @@ Skip any you don't use; the matching skill will simply no-op.
 | CLI | Used by | Install |
 |---|---|---|
 | `ctx7` (Context7) | `skills/context7-cli` | `npm i -g @upstash/context7-mcp` (see skill) |
-| `gw` (git-worktree helper) | `skills/gw-worktree-cleanup` | https://github.com/jonghakseo/gw |
 | `ffmpeg`, `yt-dlp` | `fetch_content` video frames | `brew install ffmpeg yt-dlp` |
 | `peekaboo` | `skills/peekaboo` | `brew install steipete/tap/peekaboo` |
 | Ghostty | `bookmark` extension panel | https://ghostty.org |
@@ -136,8 +135,6 @@ These are intentionally git-ignored — recreate or substitute if you want parit
 | `.env`, `agents/.env.browser` | secrets | use the `.example` files |
 | `sessions/`, `.data/`, `state/`, `.context/`, `cron/` | per-machine runtime data | left empty; pi recreates |
 | `bin/`, `local-scripts/` | personal scripts | not portable |
-| `extensions/usage-reporter/` | personal extensions | optional |
-| `extensions/picky-handoff` | symlink to a separate repo | not required |
 | Daily/weekly retro logs and stamp files | local cron output | safe to skip |
 
 **Skills**: `.gitignore` excludes `skills/*` but keeps the ones already tracked

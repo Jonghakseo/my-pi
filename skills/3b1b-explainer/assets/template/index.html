@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설명 영상</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Ccircle cx=%228%22 cy=%228%22 r=%227%22 fill=%22%2358C4DD%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="player/player.css">
+</head>
+<body>
+<header class="top"><h1 id="title"></h1><span class="sub" id="subtitle"></span></header>
+<div class="layout">
+  <nav class="chapters" aria-label="챕터"><h2>챕터</h2><ol id="chlist"></ol></nav>
+  <main class="stage">
+    <div class="video-box">
+      <video id="video" preload="auto" playsinline></video>
+      <div id="sub" class="subtitle" aria-live="polite"></div>
+      <div id="bigplay" class="bigplay" aria-hidden="true">▶</div>
+    </div>
+    <div class="seek"><div id="chmarks"></div><input id="scrub" type="range" min="0" max="1" step="0.01" value="0" aria-label="재생 위치"></div>
+    <div class="controls">
+      <button id="prev" title="이전 챕터 (←)">⏮</button>
+      <button id="play" class="primary" title="재생/정지 (Space)">▶ 재생</button>
+      <button id="next" title="다음 챕터 (→)">⏭</button>
+      <button id="back" title="5초 뒤로 (,)">↺ 5초</button>
+      <button id="fwd" title="5초 앞으로 (.)">5초 ↻</button>
+      <span class="time" id="time">0:00 / 0:00</span>
+      <button id="loop" aria-pressed="false" title="현재 챕터 반복 (L)">🔁 챕터 반복</button>
+      <button id="cc" aria-pressed="true" title="자막 켜기/끄기 (C)">자막</button>
+      <label>자막 크기 <select id="ccsize"><option value="0.85">작게</option><option value="1" selected>보통</option><option value="1.25">크게</option></select></label>
+      <label>속도 <select id="speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+      <button id="fs" title="전체 화면 (F)">⛶</button>
+    </div>
+    <div class="hint"><kbd>Space</kbd> 재생/정지 · <kbd>←</kbd><kbd>→</kbd> 챕터 · <kbd>,</kbd><kbd>.</kbd> 5초 · <kbd>L</kbd> 챕터 반복 · <kbd>C</kbd> 자막 · <kbd>-</kbd><kbd>+</kbd> 속도 · <kbd>F</kbd> 전체 화면 · 주소 뒤 <code>#ch=2</code></div>
+    <p id="estimated" class="note" hidden>나레이션 녹음 전 미리보기입니다. 소리가 없고, 자막 타이밍은 대본 글자 수로 추정했습니다.</p>
+  </main>
+  <aside class="notes" id="notes" aria-live="polite"></aside>
+</div>
+<section class="guide">
+  <h2>범례</h2>
+  <p class="legend"><span class="tag paper">원문</span> 대상 자료에 있는 내용 · <span class="tag prev">선행</span> 대상 자료가 인용한 이전 연구 · <span class="tag follow">후속</span> 이후 자료의 내용 · <span class="tag demo">예시·데모</span> 이해용 값, 원문 수치 아님</p>
+  <p class="sources" id="sources"></p>
+</section>
+<script src="out/player-data.js"></script>
+<script src="player/notes.js"></script>
+<script src="player/player.js"></script>
+</body>
+</html>

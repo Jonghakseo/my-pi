@@ -13,7 +13,7 @@ Picky Pickle에 작업을 안전하게 위임하는 상위 workflow다. 저수�
 
 - “피클에 위임해”, “새 Pickle 만들어줘”
 - “새 worktree를 만들고 피클에 맡겨줘”
-- “핫픽스/기능 작업을 피클로 진행해”
+- “긴급 수정/기능 작업을 피클로 진행해”
 - “각 작업을 별도 피클로 만들고 그룹에 넣어줘”
 - 기존 Pickle에 정정 지시를 보내거나 중단·보관·복원해 달라는 요청
 
@@ -34,7 +34,6 @@ Picky Pickle에 작업을 안전하게 위임하는 상위 workflow다. 저수�
 3. 사용자 요청에서 다음을 추출한다.
    - 작업 목표와 완료 조건
    - 대상 repo와 workspace
-   - hotfix인지 일반 개발인지
    - 커밋, push, PR 생성 범위
    - 단일 작업인지 병렬 fan-out인지
    - dock group 지정 여부
@@ -44,7 +43,8 @@ Picky Pickle에 작업을 안전하게 위임하는 상위 workflow다. 저수�
 
 사용자가 새 worktree를 요청하면 Pickle 생성 전에 준비한다.
 
-- 해당 repo의 로컬 지침과 worktree 도구를 따른다.
+- 표준 git worktree만 쓴다(`gwd`/`gwp`/`gw` 셸 도구는 쓰지 않는다): `git worktree add -b <branch> <path> origin/main`. base는 기본 `origin/main`이고, 레포 지침이 다르면 그것을 따른다. Picky 메인 에이전트는 직접 만들지 않고 `pickle_delegation`의 `worktree` 옵션(base 기본 `origin/main`)을 쓴다.
+- worktree 제거·정리(`git worktree remove`, `git worktree prune`)는 사용자 확인 후에만 한다.
 - 생성 후 실제 경로, branch, base와 `git status --short --branch`를 확인한다.
 - 사용자가 현재 workspace 사용이나 빈 Pickle만 요청했다면 불필요한 worktree를 만들지 않는다.
 
@@ -112,7 +112,7 @@ picky pickle-create "<title>" \
 
 - 사용자가 Pickle 위임 또는 제어를 명시적으로 요청했는가
 - Pickle의 `cwd`가 의도한 workspace와 일치하는가
-- branch/base와 hotfix 여부가 지침에 명시됐는가
+- branch와 base(`origin/main`)가 지침에 명시됐는가
 - 서로 다른 Pickle이 같은 writable worktree를 공유하지 않는가
 - 커밋, push, PR 범위를 임의로 확대하지 않았는가
 - 생성 응답에서 정확한 session ID를 확인했는가
