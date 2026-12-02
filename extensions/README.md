@@ -2,7 +2,7 @@
 
 [pi 코딩 에이전트](https://github.com/earendil-works/pi)용 커스텀 확장 모음.
 
-> 참고: 일부 확장(`codex-fast-mode`, `clipboard`, `ask-user-question`, `auto-name`, `delayed-action`, `todo-write-overlay`, `open-pr`, `generative-ui`, `cross-agent`, `claude-hooks-bridge`, `memory-layer`, `diff-review`, `claude-spinner`, `cc-system-prompt`, `subagent`)은 이제 로컬 파일이 아니라 설치형 npm 패키지로 사용한다. `todo-write-overlay`는 기존 `todo-write` 패키지를 대체한다. 나머지 커스텀 확장들도 점진적으로 패키지화해 옮길 계획이다.
+> 참고: 재사용 확장은 설치형 npm 패키지로 옮겼다. 현재 쓰는 패키지 목록은 `../settings.json`의 `packages`와 [루트 README](../README.md#installed-npm-extension-packages)에 있다. `subagent`, `memory-layer`, `ask-user-question`, `bash-async`, `auto-name`은 Picky가 자체 제공해서 `settings.json`에서 뺐고, 일반 pi에서는 다시 추가해야 한다.
 
 ## 엔트리포인트 규칙
 
@@ -17,17 +17,27 @@ Pi 공식 문서는 auto-discovery 대상으로 `extensions/*.ts`와 `extensions
 | 확장 | 설명 |
 |------|------|
 | [`archive-to-html/`](./archive-to-html/index.ts) | 조건에 맞는 임시 HTML 출력과 `show_widget` 렌더링 자동 아카이브 |
-| [`diff-overlay/`](./diff-overlay/index.ts) | Diff 뷰어 오버레이 |
+| [`debug-session/`](./debug-session/index.ts) | `/debug-session` — 현재 세션을 임시 파일로 내보내고 열기 |
 | [`dynamic-agents-md/`](./dynamic-agents-md/index.ts) | 디렉토리 스코프별 동적 AGENTS.md 로딩 |
-| [`files/`](./files/index.ts) | 파일 피커 / Diff 뷰어 UI |
-| [`fork-panel/`](./fork-panel/index.ts) | 현재 세션을 Ghostty split panel로 포크 |
-| [`pr-comments/`](./pr-comments/index.ts) | `/github:get-pr-comments` — 현재 PR의 unresolved inline review comment를 에디터에 append |
-| [`pr-review-re-request/`](./pr-review-re-request/index.ts) | `/github:pr-review-re-request` — 현재 PR의 미승인 리뷰어에게 review re-request 전송 |
-| [`github-pr-merge/`](./github-pr-merge/index.ts) | `/github:pr-merge` — 현재 PR을 gh CLI로 merge |
 | [`footer/`](./footer/index.ts) | 커스텀 푸터 UI facade (`custom-style/main.ts`) |
-| [`theme-cycler/`](./theme-cycler/index.ts) | `Ctrl+Shift+X`로 테마 순환 |
+| [`output-compactor/`](./output-compactor/index.ts) | 큰 `bash` 출력을 임시 파일로 빼고 요약과 경로만 컨텍스트에 남김 |
+| [`pr-comments/`](./pr-comments/index.ts) | `/github:get-pr-comments` — 현재 PR의 unresolved inline review comment를 에디터에 append |
 | [`usage-analytics/`](./usage-analytics/index.ts) | 서브에이전트·스킬 사용 통계 오버레이 |
 | [`working-text/`](./working-text/index.ts) | 스피너 작업 메시지 (팁 텍스트 + 경과 시간) |
+| [`worktree/`](./worktree/index.ts) | `/worktree` — Git worktree 목록·생성·삭제·동기화·정리 |
+
+### 비활성 확장
+
+`../settings.json`의 `extensions`에 `-extensions/<name>/index.ts`로 꺼 둔 확장이다.
+
+| 확장 | 설명 |
+|------|------|
+| [`diff-overlay/`](./diff-overlay/index.ts) | Diff 뷰어 오버레이 |
+| [`files/`](./files/index.ts) | 파일 피커 UI, `Ctrl+Shift+O`·`Ctrl+Shift+R` |
+| [`fork-panel/`](./fork-panel/index.ts) | 현재 세션을 Ghostty split panel로 포크 |
+| [`github-pr-merge/`](./github-pr-merge/index.ts) | `/github:pr-merge` — 현재 PR을 gh CLI로 merge |
+| [`pr-review-re-request/`](./pr-review-re-request/index.ts) | `/github:pr-review-re-request` — 미승인 리뷰어에게 review re-request 전송 |
+| [`theme-cycler/`](./theme-cycler/index.ts) | `Ctrl+Shift+X`로 테마 순환 |
 
 ## 기술 스택
 

@@ -2,8 +2,7 @@
 
 This guide reproduces the **`Jonghakseo/my-pi`** environment on a fresh macOS machine.
 After completing it, you should have the same `pi` TUI, the same 8 agents, all
-remote-tracked skills, the local extension workspace, and the MCP bridge wired into
-Claude Code.
+remote-tracked skills, the local extension workspace, and pi's built-in MCP setup.
 
 > Linux works too if you skip macOS-specific items (Ghostty, AppleScript-based skills,
 > Peekaboo). Windows is not supported.
@@ -20,7 +19,7 @@ Install these **before** cloning. Versions below are what the repo is developed 
 |---|---|---|
 | **Node.js** | `>=22.19` (tested on `22.19.0`) | `brew install node@22` or `mise use -g node@22` |
 | **pnpm** | `>=10.24` (pinned via `packageManager`) | `corepack enable && corepack prepare pnpm@10.24.0 --activate` |
-| **Python** | `>=3.10` | for the `skill-creator` skill's `validate_skill.py` (`@ryan_nookpi/pi-skill-skill-creator`) |
+| **Python** | `>=3.10` | skill scripts: `skill-creator`'s `validate_skill.py`, `slack-masking`, `sentry-cli`, `tla-model-check`, `3b1b-explainer` |
 | **Git** | any recent | `brew install git` |
 
 ### Required CLIs
@@ -29,11 +28,8 @@ Install these **before** cloning. Versions below are what the repo is developed 
 # pi itself (the TUI this repo configures)
 npm i -g @earendil-works/pi-coding-agent
 
-# GitHub CLI (used by many agents and the open-pr extension)
+# GitHub CLI (used by agents, the pr-comments and worktree extensions, and the ship/gh-attach skills)
 brew install gh && gh auth login
-
-# Claude Code — the MCP bridge extension re-uses its MCP server config
-# https://docs.claude.com/claude-code
 ```
 
 ### Recommended / skill-specific CLIs
@@ -45,6 +41,9 @@ Skip any you don't use; the matching skill will simply no-op.
 | `ctx7` (Context7) | `skills/context7-cli` | `npm i -g @upstash/context7-mcp` (see skill) |
 | `ffmpeg`, `yt-dlp` | `fetch_content` video frames | `brew install ffmpeg yt-dlp` |
 | `peekaboo` | `skills/peekaboo` | `brew install steipete/tap/peekaboo` |
+| `sentry-cli` | `skills/sentry-cli` | `brew install getsentry/tools/sentry-cli` |
+| Java 11+ | `skills/tla-model-check` (TLC) | `brew install openjdk` |
+| Claude Code | `claude-hooks-bridge` (`.claude/settings.json` hooks), `cross-agent` (`.claude` agents/commands) | https://docs.claude.com/claude-code |
 | Ghostty | `bookmark` extension panel | https://ghostty.org |
 
 ---
@@ -120,8 +119,16 @@ pi
 ```
 
 First launch will prompt you to sign in to the default provider
-(`openai-codex` per `settings.json`). After that the TUI should look identical to
+(`anthropic` per `settings.json`). After that the TUI should look identical to
 the screenshot in the [README](./README.md#usage-example).
+
+> [!NOTE]
+> This setup normally runs inside [Picky](https://picky.day/), which provides subagents,
+> memory, `ask_user_question`, background `bash`, and session naming. In plain pi, add
+> these to `packages` in `settings.json` so the 8 agents and those tools work:
+> `npm:@ryan_nookpi/pi-extension-subagent`, `npm:@ryan_nookpi/pi-extension-memory-layer`,
+> `npm:@ryan_nookpi/pi-extension-ask-user-question`, `npm:@ryan_nookpi/pi-extension-bash-async`,
+> `npm:@ryan_nookpi/pi-extension-auto-name`.
 
 ---
 
@@ -132,13 +139,16 @@ These are intentionally git-ignored — recreate or substitute if you want parit
 | Path | Why ignored | What to do |
 |---|---|---|
 | `auth.json` | provider tokens | created on first launch |
-| `.env`, `agents/.env.browser` | secrets | use the `.example` files |
+| `.env`, `agents/.env.browser` | secrets | bootstrap copies `.env` from `.env.example`; write `agents/.env.browser` by hand if needed |
 | `sessions/`, `.data/`, `state/`, `.context/`, `cron/` | per-machine runtime data | left empty; pi recreates |
 | `bin/`, `local-scripts/` | personal scripts | not portable |
 | Daily/weekly retro logs and stamp files | local cron output | safe to skip |
 
-**Skills**: `.gitignore` excludes `skills/*` but keeps the ones already tracked
-in git. Cloning gives you exactly the public skill set — no extra steps.
+**Skills**: `.gitignore` excludes `skills/*` and `skills-archive/*` except the
+folders allowlisted with `!skills/<name>/` and `!skills-archive/<name>/`.
+Cloning gives you exactly the public skill set, no extra steps. To publish a new
+local skill, add its `!skills/<name>/` line. Skills installed by Picky (`picky-*`)
+are not part of the repo.
 
 ---
 

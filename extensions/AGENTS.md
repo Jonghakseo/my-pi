@@ -8,24 +8,40 @@ Custom extensions for the pi coding agent. All extensions are written in TypeScr
 ├── utils/                 # Shared utility functions and their colocated tests
 │   ├── time-utils.ts      #   Time/duration formatting helpers
 │   └── status-keys.ts     #   Shared footer status key constants
+├── tooling/               # vitest.config.ts (kept out of extension auto-discovery)
 ├── archive-to-html/       # Auto-archive to-html skill output HTML to ~/Documents
 ├── bookmark/              # /bookmark add|list — save current session + cwd/branch, restore via switch or Ghostty panel
-├── diff-overlay/          # /diff — Git diff split-pane overlay (file list + diff viewer)
+├── custom-style/          # Footer state/UI modules used by footer/ (not an entrypoint)
+├── debug-session/         # /debug-session [html|json] — export the current session to a temp file and open it
 ├── dynamic-agents-md/     # Dynamic AGENTS.md loading per directory scope
-├── files/                 # File picker / diff viewer UI
-├── output-compactor/      # Compress >24KB bash output via GPT-6 Luna; save original to tmp, inject summary+path; footer shows net tokens saved (re-reading the tmp original flips that entry negative)
+├── edit-tool-override/    # Custom edit tool UI/rendering
 ├── footer/                # Custom footer UI facade for custom-style/main.ts
+├── output-compactor/      # Compress >24KB bash output via GPT-6 Luna; save original to tmp, inject summary+path; footer shows net tokens saved (re-reading the tmp original flips that entry negative)
+├── pr-comments/           # /github:get-pr-comments — append unresolved inline review comments
+├── read-tool-override/    # Custom read tool UI/rendering
+├── to-html/               # /to-html — render the latest answer as an HTML widget (needs the generative-ui npm package)
+├── tool-group-renderer/   # Group/collapse related tool output
+├── usage-analytics/       # /analytics — subagent and skill usage overlay
 ├── working-text/          # Spinner working message (tip text + elapsed time)
-├── theme-cycler/          # Ctrl+Shift+X to cycle through themes
+├── worktree/              # /worktree — list, open, create, delete, sync, clean Git worktrees
+│
+│   # Disabled in ../settings.json `extensions` (-extensions/<name>/index.ts):
+├── diff-overlay/          # /diff — Git diff split-pane overlay (file list + diff viewer)
+├── files/                 # /files file picker, Ctrl+Shift+O / Ctrl+Shift+R
+├── fork-panel/            # /fork-panel — fork the session into a Ghostty split panel
+├── github-pr-merge/       # /github:pr-merge
+├── pr-review-re-request/  # /github:pr-review-re-request
+└── theme-cycler/          # Ctrl+Shift+X / Ctrl+Q theme cycling, /theme
 ```
 
 ## Moved Out
 - **pi-vcc-ko**: maintained in `~/Documents/pi-extension/packages/vcc-ko` and loaded from npm as `@ryan_nookpi/pi-extension-vcc-ko`. Its config stays at `~/.pi/agent/pi-vcc-ko-config.json`. Do not re-add it here; change the monorepo package and publish a new version.
-- **subagent**: maintained in `~/Documents/pi-extension/packages/subagent` and loaded from npm as `@ryan_nookpi/pi-extension-subagent`. Do not re-add subagent code here; contribute to the monorepo and publish a new package version instead. `custom-style/ui.ts` mirrors its `subagent.symbolMap` setting read-only for editor hints.
+- **subagent**: maintained in `~/Documents/pi-extension/packages/subagent` and published as `@ryan_nookpi/pi-extension-subagent`. It is not in `settings.json` because Picky vendors its own copy; plain pi needs the package. Do not re-add subagent code here; contribute to the monorepo and publish a new package version instead. `custom-style/ui.ts` mirrors its `subagent.symbolMap` setting read-only for editor hints.
+- **memory-layer, ask-user-question, bash-async, auto-name**: also provided by Picky and left out of `settings.json`. Add the npm packages back for plain pi.
 
 ## Shell Tool Split
 - **`bash`**: synchronous commands. A successful result still means the command finished.
-- **`bash_async`**: finite, non-interactive work that can complete later. Use `start`, then rely on the completion follow-up rather than repeated polling. It does not support stdin, REPLs, or TUIs. Closed logs normally retain their paths for 24 hours, but the shared log root prunes its oldest closed logs early once it exceeds 1 GiB. Active and unmarked logs are preserved; concurrently running managers enforce this quota best-effort rather than atomically.
+- **`bash_async`** (plain pi with `@ryan_nookpi/pi-extension-bash-async`; under Picky use `bash` with `runInBackground`): finite, non-interactive work that can complete later. Use `start`, then rely on the completion follow-up rather than repeated polling. It does not support stdin, REPLs, or TUIs. Closed logs normally retain their paths for 24 hours, but the shared log root prunes its oldest closed logs early once it exceeds 1 GiB. Active and unmarked logs are preserved; concurrently running managers enforce this quota best-effort rather than atomically.
 - **`tmux-terminal` skill/helper**: use only for TUI, REPL, stdin, and selection-menu interaction that needs a PTY. Run the helper through short synchronous `bash` calls.
 - The native interactive-shell overlay, `interactive_shell` tool, `/attach`, `/dismiss`, widgets, and reattach UI are removed intentionally.
 
@@ -33,7 +49,7 @@ Custom extensions for the pi coding agent. All extensions are written in TypeScr
 - **Extension entry point**: Pi auto-discovers both root `*.ts` files and `directory/index.ts` files, but this repo standardizes on `extensions/<name>/index.ts` only to avoid duplicate loading.
 - **New extensions**: Do not add root-level `.ts` entrypoints. Create `extensions/<name>/index.ts` and keep support modules inside that directory or `utils/`.
 - **Dependencies**: `@earendil-works/pi-coding-agent`, `@earendil-works/pi-ai`, `@earendil-works/pi-tui`.
-- **Themes**: `theme-cycler/index.ts` provides runtime theme switching.
+- **Themes**: the `theme` key in `../settings.json` picks the theme; `theme-cycler/index.ts` (disabled) adds runtime switching.
 
 ## Tooling Standards
 - **Package manager**: pnpm

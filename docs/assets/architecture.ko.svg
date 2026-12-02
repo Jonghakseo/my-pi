@@ -42,7 +42,7 @@
     <text x="204" y="388" fill="#e6edf3" font-family="monospace, 'Noto Sans KR', sans-serif" font-size="17" font-weight="bold">에이전트</text>
     <text x="204" y="415" fill="#8b949e" font-family="monospace, 'Noto Sans KR', sans-serif" font-size="13">구현, 리뷰, 리서치, 검증을 분리하는 8개 전문 역할</text>
     <text x="1040" y="388" text-anchor="end" fill="#3fb950" font-family="monospace, 'Noto Sans KR', sans-serif" font-size="12">8개 전문 역할</text>
-    <text x="1040" y="413" text-anchor="end" fill="#8b949e" font-family="monospace" font-size="11">OpenAI GPT-5.6</text>
+    <text x="1040" y="413" text-anchor="end" fill="#8b949e" font-family="monospace" font-size="11">Claude Opus · Sonnet · Haiku</text>
   </g>
 
   <g>
@@ -50,9 +50,9 @@
     <rect x="126" y="505" width="50" height="50" rx="12" fill="#f0883e" fill-opacity="0.16" stroke="#f0883e"/>
     <text x="151" y="537" text-anchor="middle" fill="#f0883e" font-family="monospace" font-size="18" font-weight="bold">4</text>
     <text x="204" y="518" fill="#e6edf3" font-family="monospace, 'Noto Sans KR', sans-serif" font-size="17" font-weight="bold">인프라</text>
-    <text x="204" y="545" fill="#8b949e" font-family="monospace, 'Noto Sans KR', sans-serif" font-size="13">Claude MCP 브릿지가 Claude Code의 서비스 연동을 재사용</text>
+    <text x="204" y="545" fill="#8b949e" font-family="monospace, 'Noto Sans KR', sans-serif" font-size="13">pi 내장 MCP가 mcp.json에 등록한 외부 서비스를 연결</text>
     <text x="1040" y="518" text-anchor="end" fill="#f0883e" font-family="monospace, 'Noto Sans KR', sans-serif" font-size="12">MCP 연동</text>
-    <text x="1040" y="543" text-anchor="end" fill="#8b949e" font-family="monospace" font-size="11">Jira · Slack · Gmail · Calendar · GA4 · BigQuery</text>
+    <text x="1040" y="543" text-anchor="end" fill="#8b949e" font-family="monospace" font-size="11">mcp.json · /mcp · mcp__server__tool</text>
   </g>
 
   <text x="600" y="615" text-anchor="middle" fill="#6e7681" font-family="monospace, 'Noto Sans KR', sans-serif" font-size="11">상호작용 → 확장 런타임 → 역할 위임 → 외부 서비스 연동</text>

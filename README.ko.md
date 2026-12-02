@@ -35,7 +35,7 @@ cd ~/.pi/agent && ./scripts/bootstrap.sh
 ```
 
 부트스트랩 스크립트가 필수 CLI 확인, 루트·extensions 워크스페이스 설치, 에이전트 정의 동기화,
-`.env` 템플릿 생성을 한 번에 처리한다. 필수 버전과 선택 CLI 목록, MCP 브릿지 연결, 시크릿 파일
+`.env` 템플릿 생성을 한 번에 처리한다. 필수 버전과 선택 CLI 목록, MCP 서버 설정, 시크릿 파일
 채우기 같은 자세한 절차는 INSTALL.md 참고.
 
 ## 사용 예시
@@ -61,7 +61,7 @@ cd ~/.pi/agent && ./scripts/bootstrap.sh
 | **사용자 / pi TUI** | 터미널 기반 인터랙티브 인터페이스 |
 | **확장 기능** | 디렉터리형 로컬 TypeScript 확장 + 설치형 npm 확장 패키지 |
 | **에이전트** | 역할과 모델이 다른 8개의 전문 에이전트 정의 |
-| **인프라** | `@ryan_nookpi/pi-extension-claude-mcp-bridge`를 통한 MCP 도구 연동 — 기존 Claude Code MCP 설정을 그대로 재사용 (Jira, Slack, Gmail, Calendar, GA4, Figma, DB 등) |
+| **인프라** | pi 내장 MCP 지원(`mcp.json`, `/mcp`)을 통한 MCP 도구 연동 |
 
 ---
 
@@ -71,11 +71,11 @@ cd ~/.pi/agent && ./scripts/bootstrap.sh
   <img src="./docs/assets/agents.ko.svg" alt="에이전트" width="800"/>
 </p>
 
-8개의 에이전트가 Claude Opus 5, Sonnet 5, Haiku 5.5를 사용한다.
+8개의 에이전트가 Claude Opus 5, Sonnet 5, Sonnet 5.5, Haiku 5.5를 사용한다. 에이전트는 `subagent` 도구로 실행하는데, 이 도구는 Picky가 제공한다. 일반 pi에서는 [`@ryan_nookpi/pi-extension-subagent`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/subagent)를 설치한다.
 
 | 에이전트 | 모델 | 역할 | 사용 시점 |
 |---|---|---|---|
-| **worker** | `anthropic/claude-opus-5` | 범용 작업 실행기 | 구현, 작성, 수정 (복잡한 다중 파일) |
+| **worker** | `anthropic/claude-sonnet-5-5` | 범용 작업 실행기 | 구현, 작성, 수정 (복잡한 다중 파일) |
 | **code-cleaner** | `anthropic/claude-sonnet-5` | 코드 정리 분석가 | 중복 제거 후보, 품질 문제 탐색 |
 | **reviewer** | `anthropic/claude-opus-5` | 코드 리뷰 전문가 | PR 리뷰, 품질/정확성 점검 |
 | **challenger** | `anthropic/claude-opus-5` | 스트레스 테스터 | 실행 전 계획 검증 |
@@ -87,11 +87,12 @@ cd ~/.pi/agent && ./scripts/bootstrap.sh
 <details>
 <summary><strong>모델 선택 기준</strong></summary>
 
-- **anthropic/claude-opus-5**: 구현·리뷰·반론·검증·보안에 사용하며 thinking은 모두 high다.
+- **anthropic/claude-opus-5**: 리뷰·반론·검증·보안에 사용하며 thinking은 모두 high다.
+- **anthropic/claude-sonnet-5-5**: 구현(`worker`)에 high thinking을 사용한다.
 - **anthropic/claude-sonnet-5**: 코드 정리 분석은 high, 브라우저 자동화는 low thinking을 사용한다.
 - **anthropic/claude-haiku-5-5**: 리서치·검색에 high thinking을 사용한다.
 
-메인 에이전트 기본값은 `openai-codex/gpt-6-astra` + medium thinking이다.
+메인 에이전트 기본값은 `anthropic/claude-opus-5-5` + medium thinking이다.
 
 </details>
 
@@ -131,23 +132,32 @@ pi는 `extensions/*.ts`와 `extensions/*/index.ts`를 모두 자동 발견할 �
 |---|---|
 | [`footer/`](./extensions/footer/index.ts) | `custom-style/` 상태/UI 모듈을 사용하는 커스텀 푸터 facade |
 | [`working-text/`](./extensions/working-text/index.ts) | 처리 중 경과 시간과 함께 팁 중심 스피너 텍스트 표시 |
-| [`theme-cycler/`](./extensions/theme-cycler/index.ts) | `Ctrl+Shift+X` / `Ctrl+Q` 테마 순환 및 `/theme` 선택기 |
-| [`diff-overlay/`](./extensions/diff-overlay/index.ts) | `/diff` — diff 모드와 commit 모드를 지원하는 git diff 오버레이 |
-| [`files/`](./extensions/files/index.ts) | `/files`와 파일 참조 단축키 — 탐색, 열기, Finder 표시, Quick Look |
-| [`to-html/`](./extensions/to-html/index.ts) | `/to-html` — 마지막 assistant 응답을 네이티브 generative-UI HTML 위젯으로 변환 |
-| [`fork-panel/`](./extensions/fork-panel/index.ts) | `/fork-panel` — 현재 세션을 Ghostty split panel로 포크 |
+| [`to-html/`](./extensions/to-html/index.ts) | `/to-html` — 마지막 assistant 응답을 네이티브 generative-UI HTML 위젯으로 변환 (`npm/`에 `@ryan_nookpi/pi-extension-generative-ui`가 있어야 하며, 지금은 `settings.json`에 없음) |
 | [`bookmark/`](./extensions/bookmark/index.ts) | `/bookmark` — pi 세션 저장 및 다시 열기 |
+| [`output-compactor/`](./extensions/output-compactor/index.ts) | 임계치를 넘는 `bash` 출력은 임시 파일에 저장하고, 컨텍스트에는 모델 요약과 파일 경로만 남김; `/output-compactor` |
+| [`debug-session/`](./extensions/debug-session/index.ts) | `/debug-session [html\|json]` — 현재 세션을 임시 파일로 내보내고 열기 |
 
 #### GitHub / 워크플로우 자동화
 
 | 확장 | 설명 |
 |---|---|
-| [`github-pr-merge/`](./extensions/github-pr-merge/index.ts) | `/github:pr-merge` — 현재 브랜치 PR을 `gh`로 merge |
 | [`pr-comments/`](./extensions/pr-comments/index.ts) | `/github:get-pr-comments` — 현재 PR의 미해결 inline review comment를 append |
-| [`pr-review-re-request/`](./extensions/pr-review-re-request/index.ts) | `/github:pr-review-re-request` — 미승인 리뷰어에게 review re-request 전송 |
 | [`worktree/`](./extensions/worktree/index.ts) | `/worktree` — Git worktree 목록·열기·생성·삭제·동기화·정리를 인터랙티브하게 처리 |
 | [`usage-analytics/`](./extensions/usage-analytics/index.ts) | `/analytics` — 서브에이전트·스킬 사용 통계 오버레이 |
 | [`archive-to-html/`](./extensions/archive-to-html/index.ts) | 조건에 맞는 임시 HTML 출력과 `show_widget` 렌더링을 `~/Documents/agent-history/분류 전`에 아카이브 |
+
+#### 비활성
+
+레포에는 남아 있지만 `settings.json`의 `extensions` 목록(`-extensions/<name>/index.ts`)으로 꺼 둔 확장이다. 다시 쓰려면 해당 항목을 지운다.
+
+| 확장 | 설명 |
+|---|---|
+| [`theme-cycler/`](./extensions/theme-cycler/index.ts) | `Ctrl+Shift+X` / `Ctrl+Q` 테마 순환 및 `/theme` 선택기 |
+| [`diff-overlay/`](./extensions/diff-overlay/index.ts) | `/diff` — diff 모드와 commit 모드를 지원하는 git diff 오버레이 |
+| [`files/`](./extensions/files/index.ts) | `/files`와 `Ctrl+Shift+O`(파일 브라우저), `Ctrl+Shift+R`(Quick Look) |
+| [`fork-panel/`](./extensions/fork-panel/index.ts) | `/fork-panel` — 현재 세션을 Ghostty split panel로 포크 |
+| [`github-pr-merge/`](./extensions/github-pr-merge/index.ts) | `/github:pr-merge` — 현재 브랜치 PR을 `gh`로 merge |
+| [`pr-review-re-request/`](./extensions/pr-review-re-request/index.ts) | `/github:pr-review-re-request` — 미승인 리뷰어에게 review re-request 전송 |
 
 ### 설치형 npm 확장 패키지
 
@@ -155,35 +165,29 @@ pi는 `extensions/*.ts`와 `extensions/*/index.ts`를 모두 자동 발견할 �
 
 | 패키지 | 역할 |
 |---|---|
-| [`@ryan_nookpi/pi-extension-codex-fast-mode`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/codex-fast-mode) | Codex Fast Mode 토글 |
+| [`@ryan_nookpi/pi-extension-codex-fast-mode`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/codex-fast-mode) | Codex Fast Mode 토글 (설치만 하고 `-index.ts`로 확장은 꺼 둠) |
 | [`@ryan_nookpi/pi-extension-clipboard`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/clipboard) | 클립보드 복사 도구 |
-| [`@ryan_nookpi/pi-extension-ask-user-question`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/ask-user-question) | 인터랙티브 질문 폼 도구 |
-| [`@ryan_nookpi/pi-extension-auto-name`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/auto-name) | 세션 이름 자동 지정 |
 | [`@ryan_nookpi/pi-extension-delayed-action`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/delayed-action) | `/delay`, `/delay-cancel`, `delay` 도구로 지연 프롬프트 제출/follow-up 턴 실행 |
 | [`@ryan_nookpi/pi-extension-todo-write-overlay`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/todo-write-overlay) | 오버레이 UI를 포함한 `todo_write` 작업 추적 도구; 기존 `todo-write` 패키지를 대체 |
-| [`@ryan_nookpi/pi-extension-open-pr`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/open-pr) | 현재 브랜치 PR 열기 |
-| [`@ryan_nookpi/pi-extension-generative-ui`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/generative-ui) | `visualize_read_me`, `show_widget` 네이티브 시각화 위젯 |
+| [`@ryan_nookpi/pi-extension-open-pr`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/open-pr) | 현재 브랜치 PR 열기 (설치만 하고 `-index.ts`로 확장은 꺼 둠) |
 | [`@ryan_nookpi/pi-extension-cross-agent`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/cross-agent) | `.claude`, `.gemini`, `.codex`의 에이전트 정의/명령 로드 |
 | [`@ryan_nookpi/pi-extension-claude-hooks-bridge`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/claude-hooks-bridge) | Claude Code hooks 브릿지 |
-| [`@ryan_nookpi/pi-extension-claude-mcp-bridge`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/claude-mcp-bridge) | Claude Code MCP 브릿지 |
-| [`@ryan_nookpi/pi-extension-memory-layer`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/memory-layer) | 영속 메모리 도구 |
-| [`@ryan_nookpi/pi-extension-diff-review`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/diff-review) | Diff 리뷰 보조 |
-| [`@ryan_nookpi/pi-extension-claude-spinner`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/claude-spinner) | Claude 스타일 스피너/상태 피드백 |
-| [`@ryan_nookpi/pi-extension-cc-system-prompt`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/cc-system-prompt) | Claude Code 스타일 시스템 프롬프트 |
-| [`@ryan_nookpi/pi-extension-subagent`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/subagent) | 멀티 에이전트 위임 엔진 — 비동기 run/continue/batch/chain, 세션 영속화, 상태 UI, 서브세션 에스컬레이션 |
-| [`@ryan_nookpi/pi-extension-bash-async`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/bash-async) | 유한한 비대화형 명령을 `bash_async` background job으로 실행. TUI·REPL·stdin은 `tmux-terminal` skill 사용 |
 | [`@ryan_nookpi/pi-extension-cron`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/cron) | 영속 `cron` 도구와 `/cron` 명령 — launchd 기반 daemon으로 headless Pi 작업 예약 |
+| [`@ryan_nookpi/pi-extension-vcc-ko`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/vcc-ko) | 한국어를 고려한 대화 압축기와 `session_recall` 기록 검색 |
 | [`@ryan_nookpi/pi-extension-web-access`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/web-access) | `web_search`, `fetch_content`, `get_search_content` — Exa 검색(키 없으면 MCP)과 웹 페이지·PDF·GitHub·YouTube 추출 |
 | [`@ryan_nookpi/pi-skill-skill-creator`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-skill-creator) | `skill-creator` 스킬 |
 | [`@ryan_nookpi/pi-skill-excalidraw`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-excalidraw) | 실시간 동기화 로컬 편집기를 쓰는 `excalidraw` 스킬 |
 | [`@ryan_nookpi/pi-skill-tmux-terminal`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-tmux-terminal) | TUI·REPL·stdin용 `tmux-terminal` 스킬 |
 | [`@ryan_nookpi/pi-skill-a4`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-a4) | Markdown을 A4 Word로 바꾸는 `a4` 스킬 |
+| [`@ryan_nookpi/pi-skill-hairline`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-hairline) | 웹 페이지·HTML에 포인터 반응형 등각 선 도형을 넣는 `hairline` 스킬 |
+
+이 셋업은 [Picky](https://picky.day/) 안에서 돌아가고, Picky가 서브에이전트, 메모리, `ask_user_question`, 백그라운드 `bash`, 세션 이름 짓기를 이미 제공한다. 그래서 해당 패키지(`subagent`, `memory-layer`, `ask-user-question`, `bash-async`, `auto-name`)는 `settings.json`에서 뺐다. 일반 pi로 쓸 때는 다시 추가한다. `auto-name/settings.json`은 그 경우의 이름 짓기 모델 설정이다.
 
 ---
 
 ## 테마
 
-현재 8개 테마를 제공하며, `Ctrl+Shift+X` / `Ctrl+Q`로 실시간 전환하거나 `/theme`으로 선택할 수 있다:
+`themes/`에 8개 테마가 있다. 사용할 테마는 `settings.json`의 `theme` 키로 정한다(현재 `nord`). 꺼 둔 `theme-cycler` 확장을 켜면 `Ctrl+Shift+X` / `Ctrl+Q` 순환과 `/theme` 선택기를 쓸 수 있다.
 
 | 테마 | 스타일 |
 |---|---|
@@ -202,13 +206,10 @@ pi는 `extensions/*.ts`와 `extensions/*/index.ts`를 모두 자동 발견할 �
 
 | 키 | 동작 |
 |---|---|
-| `Ctrl+T` | 사고(thinking) 표시 토글 |
-| `Ctrl+Shift+X` | 테마 정방향 순환 |
-| `Ctrl+Q` | 테마 역방향 순환 |
-| `Ctrl+Shift+O` | 파일 브라우저 열기 |
-| `Ctrl+Shift+F` | 최근 파일 참조를 Finder에서 표시 |
-| `Ctrl+Shift+R` | 최근 파일 참조 Quick Look |
+| `Ctrl+T` | 사고(thinking) 표시 토글 (`keybindings.json`) |
 | `Ctrl+O` | 도구 출력 접기/펼치기 (pi 기본, 로컬 도구 렌더러로 커스터마이즈) |
+
+테마·파일 단축키는 꺼 둔 `theme-cycler`, `files` 확장에 들어 있다.
 
 ---
 
@@ -236,4 +237,4 @@ pi는 `extensions/*.ts`와 `extensions/*/index.ts`를 모두 자동 발견할 �
 오타 감지, 확인 단계, 스코프별 AGENTS.md 주입, 표시 제어를 기본 흐름에 포함한다.
 
 **4. 가능한 한 터미널 안에서 처리한다.**
-파일 탐색, diff, PR 작업, 웹 리서치, 셸, 알림, 자동화를 같은 환경에서 처리한다.
+PR 작업, worktree, 웹 리서치, 셸, 예약 작업, 자동화를 같은 환경에서 처리한다.

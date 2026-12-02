@@ -58,26 +58,35 @@ extensions/pi-session-*.html
 extensions/until-presets/
 
 # Local/custom skills
-# Keep already tracked skills; ignore any new/untracked skill folders by default.
+# Only allowlisted skills are published; new skill folders stay local until listed here.
 skills/*
 !skills/3b1b-explainer/
-!skills/a4/
 !skills/close-resolved-issues/
+!skills/context7-cli/
+!skills/dynamic-workflow/
 !skills/easy-review/
-!skills/excalidraw/
 !skills/explain-for-no-context/
 !skills/gh-attach/
+!skills/handoff/
 !skills/harness-refine/
 !skills/harness-refine-sweep/
+!skills/memory-manage/
 !skills/notion-doc/
 !skills/peekaboo/
+!skills/pi-auto-update/
+!skills/pickle/
 !skills/prove-it-works/
+!skills/self-healing/
 !skills/sentry-cli/
+!skills/ship/
 !skills/show-me-your-work/
 !skills/slack-masking/
 !skills/streamdeck-plugin/
+!skills/stress-interview/
+!skills/systematic-debugging/
 !skills/tla-model-check/
 !skills/unslop/
+!skills/usage-analytics/
 skills-archive/*
 !skills-archive/frontend-slides/
 !skills-archive/html-slides-to-pdf/

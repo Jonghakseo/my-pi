@@ -37,7 +37,7 @@ cd ~/.pi/agent && ./scripts/bootstrap.sh
 
 The bootstrap script checks that required CLIs are available, installs both workspaces, syncs agent
 definitions, and scaffolds `.env` files. See INSTALL.md for the full prerequisite list
-(required versions, optional skill-specific tools, MCP bridge wiring, secrets).
+(required versions, optional skill-specific tools, MCP server setup, secrets).
 
 ## Usage Example
 
@@ -72,7 +72,7 @@ The system is organized in **four layers**:
   <img src="./docs/assets/agents.en.svg" alt="Agents" width="800"/>
 </p>
 
-The current setup has 8 agent definitions using Claude Opus 5, Sonnet 5, and Haiku 5.5:
+The current setup has 8 agent definitions using Claude Opus 5, Sonnet 5, Sonnet 5.5, and Haiku 5.5. They run through a `subagent` tool, which Picky provides; in plain pi, install [`@ryan_nookpi/pi-extension-subagent`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/subagent).
 
 | Agent | Model | Role | When to Use |
 |---|---|---|---|
@@ -88,11 +88,12 @@ The current setup has 8 agent definitions using Claude Opus 5, Sonnet 5, and Hai
 <details>
 <summary><strong>Model Selection</strong></summary>
 
-- **anthropic/claude-opus-5**: Implementation, review, challenge, validation, and security, all with high thinking.
+- **anthropic/claude-opus-5**: Review, challenge, validation, and security, all with high thinking.
+- **anthropic/claude-sonnet-5-5**: Implementation (`worker`) with high thinking.
 - **anthropic/claude-sonnet-5**: Code cleanup analysis with high thinking; browser automation with low thinking.
 - **anthropic/claude-haiku-5-5**: Research and search with high thinking.
 
-The main agent default is `openai-codex/gpt-6-astra` with medium thinking.
+The main agent default is `anthropic/claude-opus-5-5` with medium thinking.
 
 </details>
 
@@ -132,23 +133,32 @@ Pi can auto-discover both `extensions/*.ts` and `extensions/*/index.ts`, but thi
 |---|---|
 | [`footer/`](./extensions/footer/index.ts) | Custom footer facade backed by `custom-style/` state and UI modules |
 | [`working-text/`](./extensions/working-text/index.ts) | Tip-focused spinner text with elapsed time during processing |
-| [`theme-cycler/`](./extensions/theme-cycler/index.ts) | `Ctrl+Shift+X` / `Ctrl+Q` theme cycling plus `/theme` picker |
-| [`diff-overlay/`](./extensions/diff-overlay/index.ts) | `/diff` git diff overlay with diff and commit modes |
-| [`files/`](./extensions/files/index.ts) | `/files` and file-reference shortcuts for browsing, opening, revealing, and Quick Look |
-| [`to-html/`](./extensions/to-html/index.ts) | `/to-html` turns the latest assistant response into a native generative-UI HTML widget |
-| [`fork-panel/`](./extensions/fork-panel/index.ts) | `/fork-panel` to fork the current session into a Ghostty split panel |
+| [`to-html/`](./extensions/to-html/index.ts) | `/to-html` turns the latest assistant response into a native generative-UI HTML widget (needs `@ryan_nookpi/pi-extension-generative-ui` in `npm/`, not currently in `settings.json`) |
 | [`bookmark/`](./extensions/bookmark/index.ts) | `/bookmark` to save and reopen pi sessions |
+| [`output-compactor/`](./extensions/output-compactor/index.ts) | Saves oversized `bash` output to a temp file and keeps a model-written summary plus the file path in context; `/output-compactor` |
+| [`debug-session/`](./extensions/debug-session/index.ts) | `/debug-session [html\|json]` exports the current session to a temp file and opens it |
 
 #### GitHub / workflow automation
 
 | Extension | Description |
 |---|---|
-| [`github-pr-merge/`](./extensions/github-pr-merge/index.ts) | `/github:pr-merge` — merge the current branch PR through `gh` |
 | [`pr-comments/`](./extensions/pr-comments/index.ts) | `/github:get-pr-comments` — append unresolved inline review comments from the current PR |
-| [`pr-review-re-request/`](./extensions/pr-review-re-request/index.ts) | `/github:pr-review-re-request` — re-request reviews from pending reviewers |
 | [`worktree/`](./extensions/worktree/index.ts) | `/worktree` — interactively list, open, create, delete, sync, and clean Git worktrees |
 | [`usage-analytics/`](./extensions/usage-analytics/index.ts) | `/analytics` — subagent and skill usage analytics overlay |
 | [`archive-to-html/`](./extensions/archive-to-html/index.ts) | Archives matching temporary HTML outputs and `show_widget` renderings into `~/Documents/agent-history/분류 전` |
+
+#### Disabled
+
+These stay in the repo but are turned off by the `extensions` list in `settings.json` (`-extensions/<name>/index.ts`). Remove the entry to load one again.
+
+| Extension | Description |
+|---|---|
+| [`theme-cycler/`](./extensions/theme-cycler/index.ts) | `Ctrl+Shift+X` / `Ctrl+Q` theme cycling plus `/theme` picker |
+| [`diff-overlay/`](./extensions/diff-overlay/index.ts) | `/diff` git diff overlay with diff and commit modes |
+| [`files/`](./extensions/files/index.ts) | `/files` plus `Ctrl+Shift+O` (file browser) and `Ctrl+Shift+R` (Quick Look) |
+| [`fork-panel/`](./extensions/fork-panel/index.ts) | `/fork-panel` to fork the current session into a Ghostty split panel |
+| [`github-pr-merge/`](./extensions/github-pr-merge/index.ts) | `/github:pr-merge` — merge the current branch PR through `gh` |
+| [`pr-review-re-request/`](./extensions/pr-review-re-request/index.ts) | `/github:pr-review-re-request` — re-request reviews from pending reviewers |
 
 ### Installed npm extension packages
 
@@ -156,34 +166,29 @@ The following reusable packages are currently listed in `settings.json`.
 
 | Package | Role |
 |---|---|
-| [`@ryan_nookpi/pi-extension-codex-fast-mode`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/codex-fast-mode) | Codex Fast Mode toggle |
+| [`@ryan_nookpi/pi-extension-codex-fast-mode`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/codex-fast-mode) | Codex Fast Mode toggle (installed, extension disabled with `-index.ts`) |
 | [`@ryan_nookpi/pi-extension-clipboard`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/clipboard) | Clipboard copy tool |
-| [`@ryan_nookpi/pi-extension-ask-user-question`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/ask-user-question) | Interactive question form tool |
-| [`@ryan_nookpi/pi-extension-auto-name`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/auto-name) | Session auto-naming |
 | [`@ryan_nookpi/pi-extension-delayed-action`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/delayed-action) | `/delay`, `/delay-cancel`, and `delay` tool for delayed prompt submission/follow-up turns |
 | [`@ryan_nookpi/pi-extension-todo-write-overlay`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/todo-write-overlay) | `todo_write` task tracking tool with the overlay UI; replaces the legacy `todo-write` package |
-| [`@ryan_nookpi/pi-extension-open-pr`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/open-pr) | Open the current branch PR |
-| [`@ryan_nookpi/pi-extension-generative-ui`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/generative-ui) | `visualize_read_me`, `show_widget` native visual widgets |
+| [`@ryan_nookpi/pi-extension-open-pr`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/open-pr) | Open the current branch PR (installed, extension disabled with `-index.ts`) |
 | [`@ryan_nookpi/pi-extension-cross-agent`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/cross-agent) | Load agent definitions/commands from `.claude`, `.gemini`, `.codex` |
 | [`@ryan_nookpi/pi-extension-claude-hooks-bridge`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/claude-hooks-bridge) | Claude Code hooks bridge |
-| [`@ryan_nookpi/pi-extension-memory-layer`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/memory-layer) | Persistent memory tools |
-| [`@ryan_nookpi/pi-extension-diff-review`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/diff-review) | Diff review assistance |
-| [`@ryan_nookpi/pi-extension-claude-spinner`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/claude-spinner) | Claude-style spinner/status feedback |
-| [`@ryan_nookpi/pi-extension-cc-system-prompt`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/cc-system-prompt) | Claude Code style system prompt |
-| [`@ryan_nookpi/pi-extension-subagent`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/subagent) | Multi-agent delegation engine — asynchronous run/continue/batch/chain workflows, session persistence, status UI, and sub-session escalation |
-| [`@ryan_nookpi/pi-extension-bash-async`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/bash-async) | `bash_async` background jobs for finite non-interactive commands; use the `tmux-terminal` skill for TUI, REPL, and stdin |
 | [`@ryan_nookpi/pi-extension-cron`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/cron) | Persistent `cron` tool and `/cron` commands for scheduled headless Pi jobs through a launchd-backed daemon |
+| [`@ryan_nookpi/pi-extension-vcc-ko`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/vcc-ko) | Korean-aware conversation compactor with `session_recall` history search |
 | [`@ryan_nookpi/pi-extension-web-access`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/web-access) | `web_search`, `fetch_content`, `get_search_content` — Exa search (keyless MCP fallback) and page/PDF/GitHub/YouTube extraction |
 | [`@ryan_nookpi/pi-skill-skill-creator`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-skill-creator) | `skill-creator` skill |
 | [`@ryan_nookpi/pi-skill-excalidraw`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-excalidraw) | `excalidraw` skill with a live-synced local editor |
 | [`@ryan_nookpi/pi-skill-tmux-terminal`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-tmux-terminal) | `tmux-terminal` skill for TUI, REPL, and stdin |
 | [`@ryan_nookpi/pi-skill-a4`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-a4) | `a4` skill: Markdown to A4 Word |
+| [`@ryan_nookpi/pi-skill-hairline`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-hairline) | `hairline` skill: pointer-reactive isometric line figures for web pages and HTML |
+
+This setup runs inside [Picky](https://picky.day/), which already provides subagents, memory, `ask_user_question`, background `bash`, and session naming. The matching packages (`subagent`, `memory-layer`, `ask-user-question`, `bash-async`, `auto-name`) are therefore not in `settings.json`. Add them back when running plain pi. `auto-name/settings.json` keeps the naming model for that case.
 
 ---
 
 ## Themes
 
-The setup currently ships with 8 themes, hot-swappable with `Ctrl+Shift+X` / `Ctrl+Q` or selectable with `/theme`:
+The setup ships with 8 themes in `themes/`. The active one is the `theme` key in `settings.json` (currently `nord`). The disabled `theme-cycler` extension adds `Ctrl+Shift+X` / `Ctrl+Q` cycling and a `/theme` picker.
 
 | Theme | Style |
 |---|---|
@@ -202,13 +207,10 @@ The setup currently ships with 8 themes, hot-swappable with `Ctrl+Shift+X` / `Ct
 
 | Key | Action |
 |---|---|
-| `Ctrl+T` | Toggle thinking visibility |
-| `Ctrl+Shift+X` | Cycle themes forward |
-| `Ctrl+Q` | Cycle themes backward |
-| `Ctrl+Shift+O` | Open file browser |
-| `Ctrl+Shift+F` | Reveal the latest file reference in Finder |
-| `Ctrl+Shift+R` | Quick Look the latest file reference |
+| `Ctrl+T` | Toggle thinking visibility (`keybindings.json`) |
 | `Ctrl+O` | Toggle tool output collapse/expand (pi built-in, customized by local tool renderers) |
+
+The theme and file shortcuts come from the disabled `theme-cycler` and `files` extensions.
 
 ---
 
@@ -236,4 +238,4 @@ Reusable pieces graduate into npm packages; local experiments and personal workf
 Typo checks, confirmations, scoped AGENTS.md injection, and visibility controls are part of the default workflow.
 
 **4. Most workflows stay in the terminal.**
-File browsing, diffs, PR work, web research, shells, notifications, and automation are handled from the same environment.
+PR work, worktrees, web research, shells, scheduled jobs, and automation are handled from the same environment.
