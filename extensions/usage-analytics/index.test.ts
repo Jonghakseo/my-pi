@@ -463,6 +463,27 @@ describe("usage-analytics lifecycle logging", () => {
 		expect(readLog()).toEqual([expect.objectContaining({ type: "subagent_start", sessionId: "session-a", runId: 1 })]);
 	});
 
+	it("counts SKILL.md files read through bash, but not globs or files being written", async () => {
+		const h = harness();
+		await h.emit("session_start", { reason: "startup" });
+		await h.emit("tool_result", {
+			toolName: "bash",
+			input: {
+				command:
+					"cat ~/.pi/agent/skills/ship/SKILL.md && sed -n '1,40p' \"/repo/.agents/skills/picky-commit/SKILL.md\"; ls skills/*/SKILL.md; echo x > skills/draft/SKILL.md",
+			},
+		});
+		await h.emit("tool_result", {
+			toolName: "bash",
+			isError: true,
+			input: { command: "cat skills/missing/SKILL.md" },
+		});
+		expect(readLog().map((entry) => [entry.type, entry.skill])).toEqual([
+			["skill_read", "ship"],
+			["skill_read", "picky-commit"],
+		]);
+	});
+
 	it("flushes a persisted final completion at agent_end and preserves its timestamp", async () => {
 		const h = harness();
 		await h.emit("session_start", { reason: "startup" });

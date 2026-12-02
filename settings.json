@@ -11,10 +11,8 @@
   "enabledModels": [
     "openai-codex/gpt-6-astra",
     "anthropic/claude-opus-5-5",
-    "openai-codex/gpt-6.1-sol",
-    "anthropic/claude-fable-5-1",
-    "anthropic/claude-haiku-5-5",
-    "openai-codex/gpt-5.5"
+    "anthropic/claude-fable-5-2",
+    "openai-codex/gpt-6.1-sol"
   ],
   "fullscreenScrollbar": "auto",
   "hideThinkingBlock": true,
@@ -22,26 +20,30 @@
   "images": {
     "blockImages": false
   },
-  "lastChangelogVersion": "1.4.0",
+  "lastChangelogVersion": "1.5.2",
   "packages": [
-    "npm:@ryan_nookpi/pi-extension-codex-fast-mode",
-    "npm:@ryan_nookpi/pi-extension-ask-user-question",
-    "npm:@ryan_nookpi/pi-extension-auto-name",
+    {
+      "source": "npm:@ryan_nookpi/pi-extension-codex-fast-mode",
+      "extensions": [
+        "-index.ts"
+      ]
+    },
     "npm:@ryan_nookpi/pi-extension-delayed-action",
-    "npm:@ryan_nookpi/pi-extension-open-pr",
+    {
+      "source": "npm:@ryan_nookpi/pi-extension-open-pr",
+      "extensions": [
+        "-index.ts"
+      ]
+    },
     "npm:@ryan_nookpi/pi-extension-cross-agent",
     "npm:@ryan_nookpi/pi-extension-claude-hooks-bridge",
-    "npm:@ryan_nookpi/pi-extension-memory-layer",
     "npm:@ryan_nookpi/pi-extension-todo-write-overlay",
-    "npm:@ryan_nookpi/pi-extension-subagent",
     "npm:@ryan_nookpi/pi-extension-clipboard",
     "npm:@ryan_nookpi/pi-extension-cron",
     "npm:@ryan_nookpi/pi-extension-vcc-ko",
-    "npm:@ryan_nookpi/pi-extension-bash-async",
     "npm:@ryan_nookpi/pi-extension-web-access",
     "npm:@ryan_nookpi/pi-skill-skill-creator",
     "npm:@ryan_nookpi/pi-skill-tmux-terminal",
-    "npm:@ryan_nookpi/pi-skill-chrome-cdp",
     "npm:@ryan_nookpi/pi-skill-a4",
     "npm:@ryan_nookpi/pi-skill-excalidraw",
     "npm:@ryan_nookpi/pi-skill-hairline"
@@ -67,5 +69,13 @@
   "warnings": {
     "anthropicExtraUsage": false
   },
-  "showHardwareCursor": true
+  "showHardwareCursor": true,
+  "extensions": [
+    "-extensions/diff-overlay/index.ts",
+    "-extensions/files/index.ts",
+    "-extensions/fork-panel/index.ts",
+    "-extensions/github-pr-merge/index.ts",
+    "-extensions/pr-review-re-request/index.ts",
+    "-extensions/theme-cycler/index.ts"
+  ]
 }

@@ -177,7 +177,6 @@ The following reusable packages are currently listed in `settings.json`.
 | [`@ryan_nookpi/pi-skill-skill-creator`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-skill-creator) | `skill-creator` skill |
 | [`@ryan_nookpi/pi-skill-excalidraw`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-excalidraw) | `excalidraw` skill with a live-synced local editor |
 | [`@ryan_nookpi/pi-skill-tmux-terminal`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-tmux-terminal) | `tmux-terminal` skill for TUI, REPL, and stdin |
-| [`@ryan_nookpi/pi-skill-chrome-cdp`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-chrome-cdp) | `chrome-cdp` skill for the user's real Chrome session |
 | [`@ryan_nookpi/pi-skill-a4`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-a4) | `a4` skill: Markdown to A4 Word |
 
 ---

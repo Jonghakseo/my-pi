@@ -13,7 +13,8 @@
  *   - subagent_end:   logged when session entries contain completion custom_messages
  *     (single runs or grouped batch/chain completion summaries)
  *   - skill_invoked:  logged when a finalized user message contains Pi's expanded `<skill>` block
- *   - skill_read:     logged on `tool_result` for the `read` tool when the path contains `SKILL.md`
+ *   - skill_read:     logged on `tool_result` for the `read` tool when the path contains `SKILL.md`,
+ *                     and for the `bash` tool when the command names a SKILL.md path
  *
  * Counting strategy (deduped hybrid):
  *   - `subagent_end` is the **primary source** for total/done/error/duration.
@@ -1006,22 +1007,46 @@ function logSubagentLaunch(
 	}
 }
 
+/**
+ * SKILL.md paths a bash command reads (`cat`, `sed -n`, `rg`, ...).
+ * Skips glob patterns and redirect targets (`> skills/x/SKILL.md`), which do not read one skill.
+ */
+function extractSkillPathsFromCommand(command: string): string[] {
+	const paths: string[] = [];
+	for (const match of command.matchAll(/(>\s*)?([^\s'"`;|&<>()=]*\/SKILL\.md)(?![\w.-])/gi)) {
+		if (match[1]) continue;
+		const candidate = match[2];
+		if (/[*?[\]{}]/.test(candidate)) continue;
+		const skill = extractSkillName(candidate);
+		if (!skill || skill === "." || skill === ".." || skill.startsWith("$")) continue;
+		paths.push(candidate);
+	}
+	return paths;
+}
+
 function logSkillRead(
 	event: { input?: unknown; toolName: string; isError?: boolean },
 	skillLastLogged: Map<string, number>,
 ): void {
-	if (event.toolName !== "read" || event.isError) return;
+	if (event.isError) return;
 	const input = event.input as Record<string, unknown> | undefined;
-	const filePath = typeof input?.path === "string" ? input.path : null;
-	if (!filePath || !/SKILL\.md$/i.test(filePath)) return;
+	let filePaths: string[] = [];
+	if (event.toolName === "read") {
+		const filePath = typeof input?.path === "string" ? input.path : null;
+		if (filePath && /SKILL\.md$/i.test(filePath)) filePaths = [filePath];
+	} else if (event.toolName === "bash") {
+		if (typeof input?.command === "string") filePaths = extractSkillPathsFromCommand(input.command);
+	}
 
-	const skill = extractSkillName(filePath);
-	if (!skill) return;
-	const { ts, epoch } = now();
-	const lastEpoch = skillLastLogged.get(skill) ?? 0;
-	if (epoch - lastEpoch < SKILL_DEBOUNCE_MS) return;
-	skillLastLogged.set(skill, epoch);
-	appendLog({ type: "skill_read", ts, epoch, skill, path: filePath });
+	for (const filePath of filePaths) {
+		const skill = extractSkillName(filePath);
+		if (!skill) continue;
+		const { ts, epoch } = now();
+		const lastEpoch = skillLastLogged.get(skill) ?? 0;
+		if (epoch - lastEpoch < SKILL_DEBOUNCE_MS) continue;
+		skillLastLogged.set(skill, epoch);
+		appendLog({ type: "skill_read", ts, epoch, skill, path: filePath });
+	}
 }
 
 export default function (pi: ExtensionAPI) {

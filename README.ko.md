@@ -177,7 +177,6 @@ pi는 `extensions/*.ts`와 `extensions/*/index.ts`를 모두 자동 발견할 �
 | [`@ryan_nookpi/pi-skill-skill-creator`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-skill-creator) | `skill-creator` 스킬 |
 | [`@ryan_nookpi/pi-skill-excalidraw`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-excalidraw) | 실시간 동기화 로컬 편집기를 쓰는 `excalidraw` 스킬 |
 | [`@ryan_nookpi/pi-skill-tmux-terminal`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-tmux-terminal) | TUI·REPL·stdin용 `tmux-terminal` 스킬 |
-| [`@ryan_nookpi/pi-skill-chrome-cdp`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-chrome-cdp) | 사용자 실제 Chrome 세션용 `chrome-cdp` 스킬 |
 | [`@ryan_nookpi/pi-skill-a4`](https://github.com/Jonghakseo/pi-extension/tree/main/packages/skill-a4) | Markdown을 A4 Word로 바꾸는 `a4` 스킬 |
 
 ---

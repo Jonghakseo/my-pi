@@ -25,7 +25,7 @@ disable-model-invocation: false
 // 명시적 스킬 호출: `/skill:name`이 확장된 사용자 `<skill>` 메시지가 확정될 때 기록
 { "type": "skill_invoked", "ts": "ISO8601", "epoch": 1234567890, "skill": "picky-cli", "path": "/path/to/SKILL.md" }
 
-// SKILL.md 읽기: 에이전트가 read 도구로 직접 열었을 때 기록하며, 같은 스킬의 10초 내 중복 read는 제외
+// SKILL.md 읽기: 에이전트가 read 도구로 열거나 bash 명령(cat, sed, rg 등)에 SKILL.md 경로를 적었을 때 기록. glob 패턴과 `>` 리다이렉트 대상은 제외, 같은 스킬의 10초 내 중복은 제외. bash 경유 기록은 2026-11-17부터
 { "type": "skill_read", "ts": "ISO8601", "epoch": 1234567890, "skill": "systematic-debugging", "path": "/path/to/SKILL.md" }
 ```
 
